@@ -12,7 +12,7 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | Lê Hồng Quân | 2A202603705 | Infra & Sweep Lead + Stress Test | Colab/ngrok, sweep, stress, mục 3/5/6 |
-| 2 | Hồ Anh Dũng | 2A202603XXX | Data & Probe Lead | `geometry.iou`, `probe.convert_with`, `probe.infer_convention`, ảnh + gold probe, report mục 1, 2, 8 |
+| 2 | Hồ Anh Dũng | 2A202603613 | Data & Probe Lead | `geometry.iou`, `probe.convert_with`, `probe.infer_convention`, ảnh + gold probe, report mục 1, 2, 8 |
 | 3 | Nguyễn Hoàng Việt | 2A202603487 | Core Pipeline Lead | `geometry` (box_errors, prediction_errors, wilson_ci), `enforce_consistency`, `overlay.py`, ảnh + gold main, report mục 4, 7 |
 
 # Cá nhân
@@ -35,9 +35,9 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Điều đã hiểu được: model trả box ở hệ norm1000/xyxy phải xác nhận bằng probe trước khi tin; `enforce_consistency` là lớp chặn cuối để prediction luôn hợp schema (abstain bắt buộc bỏ box); decision đúng (3/3) chưa đủ — `pod_01` khoanh sai vùng (IoU 0.342) là lỗi grounding của prompt, không phải lỗi đọc chữ (CER có dấu = 0 lỗi dấu).
 - Khó khăn và cách xử lý: ảnh AI sinh chữ tiếng Việt có dấu và số tiền dễ sai nên phải soát từng ký tự trước khi gán gold; chạy `main`/`overlays` bị chặn tới khi `converter.py` sẵn sàng, nên làm sẵn gold + overlay kiểm chứng bằng gold-only trước.
 
-## HoAnhDung-2A202603XXX
+## HoAnhDung-2A202603613
 
-- Vai trò: (tự điền)
-- Phần đã làm (file / commit): (tự điền)
-- Điều đã hiểu được: (tự điền)
-- Khó khăn và cách xử lý: (tự điền)
+- Vai trò: Data & Probe Lead (nhóm 3 người).
+- Phần đã làm (file / commit): phối hợp nhóm trong vai trò Data & Probe Lead (`geometry.iou`, `probe.convert_with`, `probe.infer_convention`, ảnh + gold probe, mục 1, 2, 8 của `report.md`); rà soát và hoàn thiện thông tin thành viên, MSSV khớp giữa `TEAM.md`, `submission/group_info.json` và `submission/report.md` trước khi chốt bản nộp.
+- Điều đã hiểu được: hiểu cách xác minh quy ước toạ độ của Qwen3-VL bằng convention probe (`norm1000` + `xyxy`, mean IoU 0.8913 vượt trội so với các giả thuyết khác) trước khi cấu hình `converter.py`, cũng như yêu cầu đồng bộ cấu trúc nộp bài (`submission/` 11 mục, `group_info.json`, `TEAM.md`, `report.md`).
+- Khó khăn và cách xử lý: nhóm 3 người cần điều chỉnh lại phân công và đồng bộ thông tin thành viên trên nhiều file (`TEAM.md`, `submission/group_info.json`, `submission/report.md`); đã rà soát đối chiếu từng file để loại bỏ các chỗ còn placeholder/sai lệch trước khi chốt commit nộp LMS.

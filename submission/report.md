@@ -8,7 +8,7 @@
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
 | Lê Hồng Quân | 2A202603705 | Infra & Sweep Lead + Stress Test | Dựng Colab + ngrok; `find_sweet_spot`; `DEFENDED_SYSTEM_PROMPT`; ảnh + gold sweep/abstention/injection; chạy `sweep` và `stress`; mục 3, 5, 6; bonus B1, B2, BF (code) |
-| Hồ Anh Dũng | 2A202603XXX | Data & Probe Lead | `geometry.iou`, `probe.convert_with`, `probe.infer_convention`, 3 ảnh + gold probe, mục 1, 2, 8 |
+| Hồ Anh Dũng | 2A202603613 | Data & Probe Lead | `geometry.iou`, `probe.convert_with`, `probe.infer_convention`, 3 ảnh + gold probe, mục 1, 2, 8 |
 | Nguyễn Hoàng Việt | 2A202603487 | Core Pipeline Lead | `geometry` (box_errors, prediction_errors, wilson_ci), `enforce_consistency`, `overlay.py`, 3 ảnh + gold main, mục 4, 7 |
 
 ## 1. Dataset (BYOD)
