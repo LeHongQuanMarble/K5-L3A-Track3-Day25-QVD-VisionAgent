@@ -12,8 +12,8 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | Lê Hồng Quân | 2A202603705 | Infra & Sweep Lead + Stress Test | Colab/ngrok, sweep, stress, mục 3/5/6 |
-| 2 | Nguyễn Hoàng Việt | 2A202603487 | Data & Probe Lead | TODO |
-| 3 | Hồ Anh Dũng | 2A202603XXX | Core Pipeline Lead | TODO |
+| 2 | Nguyễn Hoàng Việt | 2A202603487 | Data & Probe Lead | `geometry.iou`, `probe.convert_with`, `probe.infer_convention`, ảnh + gold probe, report mục 1, 2, 8 |
+| 3 | Hồ Anh Dũng | 2A202603XXX | Core Pipeline Lead | `geometry` (box_errors, prediction_errors, wilson_ci), `enforce_consistency`, `overlay.py`, ảnh + gold main, report mục 4, 7 |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
