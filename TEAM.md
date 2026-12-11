@@ -1,7 +1,7 @@
 # TEAM — Lab 25 Vision Agent
 
 - **Tên nhóm:** QVD
-- **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
+- **Level/lớp:** L3A
 - **Link repo nhóm:** https://github.com/LeHongQuanMarble/K5-L3A-Track3-Day25-QVD-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
