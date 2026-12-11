@@ -6,8 +6,8 @@ Script chấm của TA import file này và kiểm tra nó khớp với conventi
 """
 
 # Kết quả thăm dò trên Qwen3-VL-4B (xem convention_probe.json -> inferred_scale / inferred_order)
-INFERRED_SCALE = None  # TODO: "norm1000" | "relative01" | "absolute_pixels"
-INFERRED_ORDER = None  # TODO: "xyxy" | "yxyx"
+INFERRED_SCALE = "norm1000"  # "norm1000" | "relative01" | "absolute_pixels"
+INFERRED_ORDER = "xyxy"  # "xyxy" | "yxyx"
 
 
 def to_standard_box(raw_box, img_w, img_h):
@@ -17,5 +17,15 @@ def to_standard_box(raw_box, img_w, img_h):
       (absolute_pixels: chia cho img_w / img_h rồi × 1000).
     - Sắp xếp lại để xmin <= xmax, ymin <= ymax; clip vào [0, 1000].
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: to_standard_box")
+    a, b, c, d = (float(v) for v in raw_box)
+    if INFERRED_ORDER == "yxyx":
+        a, b, c, d = b, a, d, c  # -> x1, y1, x2, y2
+    if INFERRED_SCALE == "relative01":
+        a, b, c, d = (v * 1000 for v in (a, b, c, d))
+    elif INFERRED_SCALE == "absolute_pixels":
+        a, c = a / img_w * 1000, c / img_w * 1000
+        b, d = b / img_h * 1000, d / img_h * 1000
+    x1, x2 = sorted((a, c))
+    y1, y2 = sorted((b, d))
+    clip = lambda v: max(0.0, min(1000.0, v))  # noqa: E731
+    return [clip(x1), clip(y1), clip(x2), clip(y2)]
