@@ -13,7 +13,7 @@
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
 | Lê Hồng Quân | 2A202603705 | Infra & Sweep Lead + Stress Test | Dựng Colab + ngrok; `find_sweet_spot`; `DEFENDED_SYSTEM_PROMPT`; ảnh + gold sweep/abstention/injection; chạy `sweep` và `stress`; mục 3, 5, 6; bonus B1, B2, BF (code) |
-| TODO | TODO | Data & Probe Lead | TODO |
+| Nguyễn Hoàng Việt | 2A202603487 | Data & Probe Lead | TODO |
 | TODO | TODO | Core Pipeline Lead | TODO |
 
 ## 1. Dataset (BYOD)
