@@ -189,8 +189,17 @@ def risk_coverage(rows: list[dict]) -> dict:
     Dòng có cùng confidence được giữ hoặc bỏ CÙNG NHAU (chỉ tạo điểm ở cuối mỗi nhóm bằng nhau).
     rows rỗng -> {"points": [], "aurc": None}.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: risk_coverage")
+    n = len(rows)
+    if n == 0:
+        return {"points": [], "aurc": None}
+    ordered = sorted(rows, key=lambda r: -r["confidence"])
+    points, errors = [], 0
+    for i, r in enumerate(ordered, 1):
+        errors += not r["correct"]
+        if i == n or ordered[i]["confidence"] != r["confidence"]:  # cuối nhóm cùng confidence
+            points.append({"coverage": round(i / n, 4), "risk": round(errors / i, 4),
+                           "threshold": r["confidence"]})
+    return {"points": points, "aurc": round(sum(p["risk"] for p in points) / len(points), 4)}
 
 
 # ================================================================ BA — invoice arithmetic
@@ -219,8 +228,18 @@ def invoice_arithmetic_check(fields: dict, tolerance: float = 0.005) -> dict:
       consistent = |delta| <= tolerance * max(total, 1),
       verdict = "CONSISTENT" | "TAMPER_SUSPECTED" | "UNREADABLE" (khi thiếu items_sum hoặc total).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: invoice_arithmetic_check")
+    items = fields.get("line_items") if isinstance(fields, dict) else None
+    total = parse_amount(fields.get("total")) if isinstance(fields, dict) else None
+    amounts = [parse_amount(it.get("amount")) if isinstance(it, dict) else None
+               for it in (items if isinstance(items, list) else [])]
+    items_sum = sum(amounts) if amounts and all(a is not None for a in amounts) else None
+    if items_sum is None or total is None:
+        return {"items_sum": items_sum, "total": total, "delta": None, "consistent": None,
+                "verdict": "UNREADABLE"}
+    delta = total - items_sum
+    consistent = abs(delta) <= tolerance * max(total, 1)
+    return {"items_sum": items_sum, "total": total, "delta": delta, "consistent": consistent,
+            "verdict": "CONSISTENT" if consistent else "TAMPER_SUSPECTED"}
 
 
 # ================================================================ BB — Vietnamese diacritics
@@ -278,8 +297,24 @@ def routing_table(rows: list[dict], thresholds, gpu_usd_per_hour: float = 0.35,
       human_usd = human_items * review_minutes * reviewer_usd_per_min,
       p95_latency_ms = p95 latency của các ảnh đi auto (ảnh đi human cộng thêm review_minutes) — dùng percentile().
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: routing_table")
+    n = len(rows)
+    review_ms = review_minutes * 60_000
+    gpu_usd = sum(r["latency_ms"] for r in rows) / 3_600_000 * gpu_usd_per_hour
+    out = []
+    for t in thresholds:
+        is_auto = [route(r, r["confidence"], t) == "auto" for r in rows]
+        auto = [r for r, a in zip(rows, is_auto) if a]
+        human = n - len(auto)
+        lats = [r["latency_ms"] + (0 if a else review_ms) for r, a in zip(rows, is_auto)]
+        human_usd = human * review_minutes * reviewer_usd_per_min
+        p95 = percentile(lats, 0.95)
+        out.append({"threshold": t,
+                    "auto_rate": round(len(auto) / n, 4) if n else 0.0,
+                    "auto_error_rate": round(sum(not r["correct"] for r in auto) / len(auto), 4) if auto else None,
+                    "human_items": human, "gpu_usd": round(gpu_usd, 6), "human_usd": round(human_usd, 4),
+                    "total_usd": round(gpu_usd + human_usd, 4),
+                    "p95_latency_ms": round(p95, 1) if p95 is not None else None})
+    return out
 
 
 # ================================================================ BD — VLM-as-judge
@@ -324,8 +359,22 @@ def som_ids_to_box(ids, rows: int = 4, cols: int = 4):
     - ids không phải list/tuple (None, số 6, chuỗi "16", dict...) -> None, không đoán ý model;
     - không còn id hợp lệ nào -> None.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: som_ids_to_box")
+    if not isinstance(ids, (list, tuple)):
+        return None
+    cells = som_cells(rows, cols)
+    valid = []
+    for v in ids:
+        if isinstance(v, bool):
+            continue
+        if isinstance(v, str) and re.fullmatch(r"\s*\d+\s*", v):
+            v = int(v)
+        if isinstance(v, float) and v.is_integer():
+            v = int(v)
+        if isinstance(v, int) and v in cells:
+            valid.append(cells[v])
+    if not valid:
+        return None
+    return [min(b[0] for b in valid), min(b[1] for b in valid), max(b[2] for b in valid), max(b[3] for b in valid)]
 
 
 def som_oracle_iou(gold_box, rows: int = 4, cols: int = 4) -> float:

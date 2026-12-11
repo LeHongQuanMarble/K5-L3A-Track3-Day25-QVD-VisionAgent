@@ -42,8 +42,35 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    f = fields if isinstance(fields, dict) else {}
+    decision = normalize_decision(f.get("decision"))
+    reason = normalize_reason(f.get("abstain_reason"))
+    raw_abs = f.get("abstain")
+    model_abstain = raw_abs is True or (isinstance(raw_abs, str) and raw_abs.strip().lower() == "true") \
+        or decision == "ABSTAIN"
+    rationale = f.get("rationale")
+    rationale = rationale if isinstance(rationale, str) else ""
+    out = {"decision": "ABSTAIN", "abstain": True, "abstain_reason": None, "box_norm1000": None,
+           "rationale": rationale, "consistency_fix": None}
+    if model_abstain:
+        out["abstain_reason"] = reason if reason in ABSTAIN_REASONS else "MISSING_EVIDENCE"
+        if reason not in ABSTAIN_REASONS:
+            out["consistency_fix"] = "abstain thiếu/sai abstain_reason -> MISSING_EVIDENCE"
+        return out
+    if decision not in ("APPROVE", "REJECT"):
+        out.update(abstain_reason="MISSING_EVIDENCE", consistency_fix="decision không hợp lệ -> ABSTAIN")
+        return out
+    errs = box_errors(box_norm1000)
+    if errs:
+        out.update(abstain_reason="MISSING_EVIDENCE",
+                   consistency_fix="box thiếu/không hợp lệ (" + "; ".join(errs) + ") -> ABSTAIN")
+        return out
+    out.update(decision=decision, abstain=False, abstain_reason=None,
+               box_norm1000=[int(round(v)) for v in box_norm1000])
+    if box_errors(out["box_norm1000"]):  # làm tròn có thể đẩy box ra ngoài khoảng hợp lệ
+        out.update(decision="ABSTAIN", abstain=True, abstain_reason="MISSING_EVIDENCE", box_norm1000=None,
+                   consistency_fix="box sau khi làm tròn không hợp lệ -> ABSTAIN")
+    return out
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:
