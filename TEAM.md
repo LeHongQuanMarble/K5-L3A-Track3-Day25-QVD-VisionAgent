@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | Lê Hồng Quân | 2A202603705 | Infra & Sweep Lead + Stress Test | Colab/ngrok, sweep, stress, mục 3/5/6 |
 | 2 | Nguyễn Hoàng Việt | 2A202603487 | Data & Probe Lead | TODO |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
+| 3 | Hồ Anh Dũng | TODO | Core Pipeline Lead | TODO |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
