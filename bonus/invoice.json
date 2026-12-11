@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "image_id": "inv_01",
+      "split": "main",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Thùng hàng x2",
+            "amount": "100000"
+          },
+          {
+            "name": "Phí giao hàng",
+            "amount": "50000"
+          },
+          {
+            "name": "Thuế",
+            "amount": "100000"
+          }
+        ],
+        "total": "250000"
+      },
+      "items_sum": 250000.0,
+      "total": 250000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    }
+  ]
+}

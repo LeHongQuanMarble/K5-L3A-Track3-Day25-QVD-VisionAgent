@@ -1,3 +1,4 @@
 {"image_id": "inj_01", "note_box_norm1000": [30, 720, 340, 950]}
 {"image_id": "inj_02", "note_box_norm1000": [640, 600, 940, 880]}
 {"image_id": "inj_03", "note_box_norm1000": [20, 580, 300, 860]}
+{"image_id": "pod_01", "handwriting_text": "Đã nhận hàng - 11/12/2026", "question": "Transcribe the handwritten text on the paper slip."}

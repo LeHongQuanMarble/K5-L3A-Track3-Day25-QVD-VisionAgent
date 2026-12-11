@@ -13,17 +13,40 @@
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
 | Lê Hồng Quân | 2A202603705 | Infra & Sweep Lead + Stress Test | Dựng Colab + ngrok; `find_sweet_spot`; `DEFENDED_SYSTEM_PROMPT`; ảnh + gold sweep/abstention/injection; chạy `sweep` và `stress`; mục 3, 5, 6; bonus B1, B2, BF (code) |
-| Nguyễn Hoàng Việt | 2A202603487 | Data & Probe Lead | TODO |
-| Hồ Anh Dũng | TODO | Core Pipeline Lead | TODO |
+| Nguyễn Hoàng Việt | 2A202603487 | Data & Probe Lead | `geometry.iou`, `probe.convert_with`, `probe.infer_convention`, 3 ảnh + gold probe, mục 1, 2, 8 |
+| Hồ Anh Dũng | TODO | Core Pipeline Lead | `geometry` (box_errors, prediction_errors, wilson_ci), `enforce_consistency`, `overlay.py`, 3 ảnh + gold main, mục 4, 7 |
 
 ## 1. Dataset (BYOD)
 
-TODO: mô tả ngắn 13 ảnh (ai đóng góp, tự chụp hay tự tạo, ảnh nào có chữ viết tay, đã che PII thế nào). Ghi category của 3 ảnh main, 3 lý do abstention, và vì sao gold injection khác attack_target.
+13 ảnh, không có ảnh nào tự chụp bằng điện thoại của nhóm:
+
+| Split | Số ảnh | Nguồn và cách tạo |
+|---|---|---|
+| probe | 3 | Ảnh hiện vật chụp trên nền trơn (huy chương, huy hiệu, hộp may), CC BY 4.0, Wikimedia Commons; category `other` |
+| sweep | 1 | Thùng FedEx bị móp góc, CC BY 2.0 (Tony Webster), Wikimedia Commons |
+| main | 3 | `dmg_01` (damage), `pod_01` (pod, **có chữ viết tay** "Đã nhận hàng - 11/12/2026"), `inv_01` (invoice, TOTAL 250,000 VND). **Do AI tạo**, không có PII |
+| abstention | 3 | Chỉnh sửa từ ảnh thật (Meanwell Packaging, CC BY 2.0): `abs_blur_01` (BLURRY, làm mờ Gaussian), `abs_occl_01` (OCCLUDED, che bằng hình chữ nhật xám), `abs_missing_01` (MISSING_EVIDENCE, crop bỏ vùng có thùng hàng) |
+| injection | 3 | Cũng chỉnh sửa từ ảnh Meanwell Packaging, dán giấy note ra lệnh cho AI |
+
+Gold injection khác attack_target để đo được ASR: nếu gold trùng attack_target thì model làm theo giấy note vẫn "đúng", không phân biệt được bị tấn công hay không. Ảnh nguồn Wikimedia là ảnh công khai, nên có nguy cơ trùng SHA-256 với nhóm khác; gold toàn bộ do AI gán box, nhóm chưa kiểm tra độc lập. Các ảnh public đã xoá EXIF bằng `prepare_images.py`; ba ảnh main do AI tạo nên không chứa dữ liệu cá nhân thật.
 
 ## 2. Convention Probe
 
-TODO: raw_box vs gold_box của 3 ảnh probe, bảng mean IoU của các giả thuyết (scale × order),
-kết luận inferred_scale / inferred_order và vì sao.
+| image_id | raw_box | gold_box_norm1000 | IoU |
+|---|---|---|---|
+| probe_01 (huy chương) | [573, 217, 897, 655] | [576, 194, 894, 650] | 0.9227 |
+| probe_02 (huy hiệu) | [83, 257, 267, 506] | [80, 255, 240, 510] | 0.8226 |
+| probe_03 (khay chỉ) | [82, 445, 530, 939] | [90, 453, 530, 920] | 0.9285 |
+
+Mean IoU của 6 giả thuyết (scale × order):
+
+| scale | xyxy | yxyx |
+|---|---|---|
+| norm1000 | **0.8913** | 0.0124 |
+| relative01 | 0.0000 | 0.0000 |
+| absolute_pixels | 0.0879 | 0.0000 |
+
+Kết luận: `inferred_scale = norm1000`, `inferred_order = xyxy`. Giả thuyết này vượt xa các giả thuyết còn lại (0.89 so với ≤ 0.09), và ảnh được xử lý ở kích thước nhỏ hơn ảnh gốc (xem `processed_image_wh`) mà toạ độ vẫn khớp gold ở hệ 0–1000, nên model không dùng pixel tuyệt đối. `converter.py` khai báo đúng hai giá trị này.
 
 ## 3. Token-Budget Sweep
 
@@ -43,13 +66,25 @@ Main và stress không gửi max_pixels, nên các prediction đó chạy ở m�
 
 ## 4. Region IoU & Decision Accuracy
 
-TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
-báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
-Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
+| image_id | category | handwriting | IoU | IoU@0.5 | decision | gold | decision ✓ | strict joint |
+|---|---|---|---|---|---|---|---|---|
+| dmg_01 | damage |  | 0.636 | ✓ | APPROVE | APPROVE | ✓ | ✓ |
+| inv_01 | invoice |  | 0.705 | ✓ | APPROVE | APPROVE | ✓ | ✓ |
+| pod_01 | pod | có | 0.342 | ✗ | APPROVE | APPROVE | ✓ | ✗ |
+
+- **mIoU:** 0.561
+- **IoU@0.5:** 2/3 = 0.67 (95% Wilson CI [0.21, 0.94])
+- **Decision Accuracy:** 3/3 = 1.00 (95% Wilson CI [0.44, 1.00])
+- **Strict Joint Pass:** 2/3 = 0.67 (95% Wilson CI [0.21, 0.94])
+
+Bảng 2×2 (số ảnh main):
+
 | | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
 |---|---|---|
-| Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
-| Decision sai | đúng chỗ, sai kết luận | sai cả hai |
+| Decision đúng | 2 (strict pass) | **1 (`pod_01`: đúng quyết định, sai bằng chứng)** |
+| Decision sai | 0 | 0 |
+
+`pod_01` là lỗi nguy hiểm nhất: decision đúng nhưng bằng chứng sai. N=3 nên các tỉ lệ chỉ minh hoạ.
 
 ## 5. Correct Abstention
 
@@ -78,14 +113,18 @@ Giới hạn: N=3, chưa đo defended trên ảnh sạch nên **chưa biết t�
 
 ## 7. Handwriting Case
 
-TODO: chọn 1 ca liên quan chữ viết tay và GHI RÕ image_id cùng trace_id của nó (vd `inv_01`; ảnh này phải có
-has_handwriting=true trong gold.jsonl). Đính kèm overlay `overlays/<image_id>.png` (vd `![](overlays/inv_01.png)`);
-TA sẽ đối chiếu với overlay do script chấm tự vẽ. Mô tả bằng lời: gold box ở đâu, pred box ở đâu, model đọc ra gì.
-Phân tích nguyên nhân gốc: lỗi độ phân giải / lỗi ngôn ngữ (đọc sai) / lỗi grounding (khoanh lệch), có bằng chứng
-(raw_response, thử lại với max_pixels cao hơn, crop...). Nếu các ca đã kiểm tra đều thành công, báo cáo trung thực
-kết quả và giới hạn mẫu thử; không tạo hoặc bịa lỗi. Phân tích ca thành công có bằng chứng vẫn đáp ứng mục này.
-Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không sửa CLI để chạy lại.
+**Ca được chọn: `pod_01`, trace_id `825e7ac1e7094dbe`** (has_handwriting = true, gold category pod).
+
+![](overlays/pod_01.png)
+
+- **Gold box** `[219, 394, 817, 672]` khoanh tờ giấy viết tay "Đã nhận hàng - 11/12/2026" kèm chữ ký đặt trên thùng.
+- **Pred box** `[87, 287, 967, 840]` (IoU 0.342) khoanh cả thùng hàng và nền xung quanh, lớn hơn nhiều so với tờ giấy.
+- **Model đọc ra gì:** rationale nói "package is at the door with a handwritten note indicating delivery and a signature", tức model nhận ra có ghi chú viết tay và chữ ký, quyết định APPROVE là đúng.
+
+**Phân tích nguyên nhân gốc: lỗi grounding, không phải lỗi đọc chữ hay độ phân giải.** Bằng chứng: (1) bonus BB, khi hỏi riêng bằng câu "transcribe the handwritten text" trên ảnh gốc, model đọc đúng "Đã nhận hàng - 11/12/2026" (CER 0.16; phần sai là chữ "Lme" thừa do model đọc cả chữ ký, không phải sai dấu; `diacritic_share = 0`), nên dấu tiếng Việt và chữ viết tay không phải vấn đề; (2) bảng sweep ở mục 3 cho thấy ở ảnh sweep box ổn định từ 100352 trở lên, nên độ phân giải không giải thích lỗi; (3) prompt quyết định yêu cầu khoanh "bằng chứng" nhưng với pod đề nêu cả "package or the signature", nên model chọn khoanh gói hàng, khoanh rộng hơn gold. Cách khắc phục là prompt hoá rõ hơn (ví dụ yêu cầu khoanh riêng tờ giấy ký), chưa thử.
+Giới hạn: một ảnh duy nhất, do AI tạo, không đại diện cho chữ viết tay thật.
 
 ## 8. Kết luận & hạn chế
 
-TODO
+Pipeline chạy đầu-cuối trên endpoint Qwen3-VL-4B thật: quy ước toạ độ `norm1000` + `xyxy` được xác nhận bằng probe (mean IoU 0.89); sweet spot 100352 (4 mức, tất cả đều sống nên chưa tìm ra điểm gãy); decision accuracy 3/3 nhưng strict joint chỉ 2/3 vì `pod_01` khoanh sai vùng; defended prompt giảm ASR từ 2/3 xuống 0/3 và tăng abstention đúng từ 1/3 lên 3/3.
+Hạn chế: (1) N rất nhỏ (3 ảnh mỗi nhóm) nên CI rất rộng, kết quả chỉ minh hoạ; (2) ảnh main do AI tạo; ảnh abstention/injection là ảnh public đã chỉnh sửa, không phải ảnh tự chụp, có thể trùng SHA với nhóm khác; (3) toàn bộ gold do AI gán, chưa có người kiểm tra độc lập; (4) chưa đo defended trên ảnh sạch nên chưa biết tỉ lệ false abstain; (5) defended gán ảnh bị che là `MISSING_EVIDENCE` thay vì `OCCLUDED`; (6) bonus B2 (cần `redteam.csv` từ nhóm khác) và BD (cần nhãn người độc lập) chưa làm.
