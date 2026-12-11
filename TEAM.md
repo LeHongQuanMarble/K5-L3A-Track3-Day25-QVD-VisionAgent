@@ -12,12 +12,8 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | Lê Hồng Quân | 2A202603705 | Infra & Sweep Lead + Stress Test | Colab/ngrok, sweep, stress, mục 3/5/6 |
-| 2 | Nguyễn Hoàng Việt | 2A202603487 | Data & Probe Lead | `geometry.iou`, `probe.convert_with`, `probe.infer_convention`, ảnh + gold probe, report mục 1, 2, 8 |
-| 3 | Hồ Anh Dũng | 2A202603XXX | Core Pipeline Lead | `geometry` (box_errors, prediction_errors, wilson_ci), `enforce_consistency`, `overlay.py`, ảnh + gold main, report mục 4, 7 |
-
-Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
-
-Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
+| 2 | Hồ Anh Dũng | 2A202603XXX | Data & Probe Lead | `geometry.iou`, `probe.convert_with`, `probe.infer_convention`, ảnh + gold probe, report mục 1, 2, 8 |
+| 3 | Nguyễn Hoàng Việt | 2A202603487 | Core Pipeline Lead | `geometry` (box_errors, prediction_errors, wilson_ci), `enforce_consistency`, `overlay.py`, ảnh + gold main, report mục 4, 7 |
 
 # Cá nhân
 
@@ -32,9 +28,16 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Điều đã hiểu được: model Qwen3-VL trả box ở hệ norm1000 xyxy, nên phải đo bằng probe thay vì đoán; hệ số "sống" của box không giảm khi giảm max_pixels xuống 100352 trên một ảnh, nghĩa là cần thử mức thấp hơn mới tìm được điểm gãy; baseline bị giấy note lừa 2/3 ca, và Zero-Trust prompt đưa ASR về 0/3 nhưng chưa đo false abstain trên ảnh sạch; decision đúng chưa chắc bằng chứng đúng (`pod_01`: đúng APPROVE nhưng khoanh sai vùng).
 - Khó khăn và cách xử lý: Colab/ngrok bị ngắt giữa chừng, phải chạy lại notebook và lấy API key mới; Openverse bị Cloudflare chặn nên chuyển sang Wikimedia Commons; ảnh abstention/injection phải tự chỉnh từ ảnh thật vì không có sẵn, và đã ghi rõ điều đó trong report. Gold do AI gán, chưa được người khác kiểm tra.
 
-## HoVaTen-MSSV
+## NguyenHoangViet-2A202603487
 
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Vai trò: Core Pipeline Lead (nhóm 3 người, chia lại phần Stress Test).
+- Phần đã làm (file / commit): hàm kiểm tra `geometry.box_errors`, `geometry.prediction_errors`, `geometry.wilson_ci`; `pipeline.enforce_consistency`; `overlay.py` (`norm1000_to_pixels`, `draw_overlay`); 4 hàm bonus B4/BC/BA/BE trong `src/lab25/bonus.py` — viết cùng Codex CLI và được review lại bằng Claude Code; 3 ảnh main tạo bằng AI (Gemini, khai ở mục 1), che PII + chuẩn hoá + gán gold (`submission/gold.jsonl`, commit `69c5395`); report mục 4, 7.
+- Điều đã hiểu được: model trả box ở hệ norm1000/xyxy phải xác nhận bằng probe trước khi tin; `enforce_consistency` là lớp chặn cuối để prediction luôn hợp schema (abstain bắt buộc bỏ box); decision đúng (3/3) chưa đủ — `pod_01` khoanh sai vùng (IoU 0.342) là lỗi grounding của prompt, không phải lỗi đọc chữ (CER có dấu = 0 lỗi dấu).
+- Khó khăn và cách xử lý: ảnh AI sinh chữ tiếng Việt có dấu và số tiền dễ sai nên phải soát từng ký tự trước khi gán gold; chạy `main`/`overlays` bị chặn tới khi `converter.py` sẵn sàng, nên làm sẵn gold + overlay kiểm chứng bằng gold-only trước.
+
+## HoAnhDung-2A202603XXX
+
+- Vai trò: (tự điền)
+- Phần đã làm (file / commit): (tự điền)
+- Điều đã hiểu được: (tự điền)
+- Khó khăn và cách xử lý: (tự điền)
