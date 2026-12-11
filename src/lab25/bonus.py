@@ -144,8 +144,32 @@ def crop_norm1000(image: Image.Image, bbox_2d, min_side: int = 32) -> Image.Imag
     - vùng cắt tối thiểu min_side px mỗi chiều (mở rộng quanh tâm nếu nhỏ hơn, không vượt khỏi ảnh);
     - phóng to bằng BICUBIC giữ tỉ lệ khi cạnh ngắn < 448 px.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: crop_norm1000")
+    W, H = image.size
+    x1, y1, x2, y2 = (max(0.0, min(1000.0, float(v))) for v in bbox_2d)
+    x1, x2 = sorted((x1, x2))
+    y1, y2 = sorted((y1, y2))
+    px1, px2 = x1 * W / 1000, x2 * W / 1000
+    py1, py2 = y1 * H / 1000, y2 * H / 1000
+
+    def grow(lo, hi, size, lim):
+        if hi - lo < size:
+            mid = (lo + hi) / 2
+            lo, hi = mid - size / 2, mid + size / 2
+            if lo < 0:
+                lo, hi = 0, min(lim, size)
+            if hi > lim:
+                lo, hi = max(0, lim - size), lim
+        return int(round(lo)), int(round(hi))
+
+    ix1, ix2 = grow(px1, px2, min(min_side, W), W)
+    iy1, iy2 = grow(py1, py2, min(min_side, H), H)
+    crop = image.crop((ix1, iy1, max(ix2, ix1 + 1), max(iy2, iy1 + 1)))
+    short = min(crop.size)
+    if short < 448:
+        k = 448 / short
+        crop = crop.resize((max(448, round(crop.width * k)), max(448, round(crop.height * k))), Image.BICUBIC)
+    return crop
+
 
 
 def zoom_agent(client, path, image_id, question, work_dir, max_steps: int = 2, use_zoom: bool = True) -> dict:
@@ -280,8 +304,19 @@ def diacritic_cer(pred: str, gold: str) -> dict:
             = (cer - cer_no_diacritics) / cer, 0.0 nếu cer == 0}. So sánh không phân biệt hoa/thường,
     gộp khoảng trắng liên tiếp. gold rỗng -> cer = 0.0 nếu pred cũng rỗng, ngược lại 1.0.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: diacritic_cer")
+    def norm(t):
+        return " ".join(unicodedata.normalize("NFC", t or "").lower().split())
+
+    def cer_of(p, g):
+        if not g:
+            return 0.0 if not p else 1.0
+        return _edit_distance(p, g) / len(g)
+
+    p, g = norm(pred), norm(gold)
+    c = cer_of(p, g)
+    c0 = cer_of(strip_diacritics(p), strip_diacritics(g))
+    share = (c - c0) / c if c > 0 else 0.0
+    return {"cer": round(c, 4), "cer_no_diacritics": round(c0, 4), "diacritic_share": round(max(0.0, share), 4)}
 
 
 # ================================================================ BC — human-review routing
@@ -338,8 +373,16 @@ def cohen_kappa(a: list, b: list) -> float | None:
     κ = (p_o - p_e) / (1 - p_e); p_o = tỉ lệ trùng, p_e = Σ_c P_a(c)·P_b(c).
     Độ dài khác nhau -> ValueError. Rỗng -> None. p_e == 1 -> 1.0 nếu p_o == 1, ngược lại 0.0.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: cohen_kappa")
+    if len(a) != len(b):
+        raise ValueError("cohen_kappa: hai danh sách phải cùng độ dài")
+    n = len(a)
+    if n == 0:
+        return None
+    po = sum(x == y for x, y in zip(a, b)) / n
+    pe = sum((a.count(c) / n) * (b.count(c) / n) for c in set(a) | set(b))
+    if pe == 1:
+        return 1.0 if po == 1 else 0.0
+    return round((po - pe) / (1 - pe), 4)
 
 
 # ================================================================ BE — Set-of-Mark
